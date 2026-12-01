@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1b101d">
+    <title>ThalyX Startup</title>
+
+    <style>
+        :root {
+            --page-bg: #1b101d;
+            --rose: #e8a5b8;
+            --rose-light: #f5c2d0;
+            --text-soft: #cdbac6;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+            min-height: 100svh;
+            background: radial-gradient(ellipse at 50% 12%, #342034 0%, #1b101d 58%);
+            scroll-behavior: smooth;
+            color: #fff2f5;
+            font-family: Georgia, serif;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #world {
+            position: absolute;
+            z-index: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 45%, #583047 0%, #342034 38%, #1b101d 78%);
+        }
+
+        #world canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: pan-y;
+        }
+
+        /* A altura extra cria rolagem real; a carta e o cenário acompanham a página. */
+        #pageEndSpacer {
+            height: calc(100svh + 430px);
+            pointer-events: none;
+        }
+
+        .interface {
+            position: absolute;
+            inset: 0 0 auto;
+            z-index: 2;
+            height: 100vh;
+            height: 100svh;
+            pointer-events: none;
+        }
+
+        .heading {
+            position: absolute;
+            top: max(32px, calc(var(--safe-top) + 22px));
+            left: 16px;
+            right: 16px;
+            text-align: center;
+            transition: opacity .8s ease, transform .8s ease;
+        }
+
+        .heading h1 {
+            font-size: clamp(23px, 5.8vw, 32px);
+            line-height: 1.12;
+            font-weight: normal;
+            letter-spacing: .3px;
+            text-shadow: 0 0 30px #e5a2bd55;
+        }
+
+        .heading p {
+            margin-top: 7px;
+            color: #d9aaba;
+            font-size: 9px;
+            letter-spacing: 2.2px;
+        }
+
+        /* Player e jogo fazem parte do fluxo da página: no celular, basta rolar suavemente. */
+        .footer {
+            position: absolute;
+            z-index: 3;
+            top: calc(100vh - 180px);
+            top: calc(100svh - 180px);
+            left: 50%;
+            bottom: auto;
+            width: min(420px, calc(100vw - 36px));
+            max-height: none;
+            overflow: visible;
+            transform: translateX(-50%);
+            padding-bottom: 0;
+            transition: opacity .8s ease, transform .8s ease;
+            pointer-events: auto;
+            touch-action: pan-y;
+        }
+
+        .music-player {
+            position: relative;
+            isolation: isolate;
+            width: 100%;
+            min-height: 154px;
+            padding: 17px 19px 14px;
+            overflow: hidden;
+            border: 1px solid rgba(242, 184, 203, .32);
+            border-radius: 23px;
+            background:
+                radial-gradient(ellipse at 9% 0%, rgba(231, 157, 184, .20), transparent 52%),
+                radial-gradient(ellipse at 100% 100%, rgba(117, 68, 99, .20), transparent 48%),
+                linear-gradient(145deg, rgba(67, 43, 62, .97), rgba(34, 26, 40, .985));
+            box-shadow: 0 17px 38px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .09);
+        }
+
+        .music-player::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: 0;
+            left: 22px;
+            right: 22px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 225, 235, .62), transparent);
+        }
+
+        .music-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .cover {
+            position: relative;
+            display: grid;
+            flex: 0 0 54px;
+            width: 54px;
+            height: 54px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 16px;
+            background: linear-gradient(145deg, #87516b 0%, #d895ad 52%, #55344f 100%);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, .18), 0 6px 15px rgba(0, 0, 0, .24);
+        }
+
+        .cover::before {
+            content: "♫";
+            color: rgba(255, 248, 250, .97);
+            font: 29px Georgia, serif;
+            text-shadow: 0 2px 8px rgba(67, 28, 51, .35);
+            transform: translateY(-1px);
+        }
+
+        .cover::after {
+            content: "♡";
+            position: absolute;
+            right: -5px;
+            bottom: -5px;
+            display: grid;
+            width: 20px;
+            height: 20px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .38);
+            border-radius: 50%;
+            background: #493044;
+            color: #f5c2d0;
+            font: 12px Georgia, serif;
+        }
+
+        .track {
+            flex: 1;
+            min-width: 0;
+            padding-right: 2px;
+        }
+
+        .track strong {
+            display: block;
+            overflow: hidden;
+            color: #fff2f6;
+            font: normal 1rem Georgia, serif;
+            letter-spacing: .08px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .track small {
+            display: block;
+            margin-top: 5px;
+            color: #d9bdcb;
+            font: .70rem Arial, sans-serif;
+            letter-spacing: .18px;
+        }
+
+        .play {
+            display: grid;
+            flex: 0 0 43px;
+            width: 43px;
+            height: 43px;
+            place-items: center;
+            border: 1px solid rgba(255, 245, 248, .55);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #f7cbd8, #df94ad);
+            color: #402638;
+            font: bold 1rem Arial, sans-serif;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .5);
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+        }
+
+        .play:active {
+            transform: scale(.93);
+        }
+
+        .play:focus-visible,
+        .time-row input:focus-visible {
+            outline: 2px solid #f6c8d6;
+            outline-offset: 3px;
+        }
+
+        .visualizer {
+            display: flex;
+            height: 31px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 11px 0 9px;
+            padding: 0 10px;
+            border-top: 1px solid rgba(255, 224, 234, .09);
+            border-bottom: 1px solid rgba(255, 224, 234, .09);
+        }
+
+        .visualizer i {
+            display: block;
+            flex: 0 0 5px;
+            width: 5px;
+            height: 27px;
+            border-radius: 8px;
+            background: linear-gradient(to top, #bd718f 0%, #e8a5b8 58%, #ffe0e9 100%);
+            box-shadow: 0 0 8px rgba(230, 157, 182, .30);
+            transform: scaleY(.13);
+            transform-origin: center;
+            opacity: .58;
+        }
+
+        /* Seis barras com ritmos orgânicos, sem saltos bruscos */
+        .music-player.playing .visualizer i {
+            opacity: 1;
+            animation: equalizer 1.05s ease-in-out infinite;
+        }
+
+        .music-player.playing .visualizer i:nth-child(1) {
+            animation-duration: .92s;
+            animation-delay: -.42s;
+        }
+
+        .music-player.playing .visualizer i:nth-child(2) {
+            animation-duration: 1.18s;
+            animation-delay: -.16s;
+        }
+
+        .music-player.playing .visualizer i:nth-child(3) {
+            animation-duration: .82s;
+            animation-delay: -.61s;
+        }
+
+        .music-player.playing .visualizer i:nth-child(4) {
+            animation-duration: 1.24s;
+            animation-delay: -.31s;
+        }
+
+        .music-player.playing .visualizer i:nth-child(5) {
+            animation-duration: .98s;
+            animation-delay: -.73s;
+        }
+
+        .music-player.playing .visualizer i:nth-child(6) {
+            animation-duration: 1.12s;
+            animation-delay: -.24s;
+        }
+
+        @keyframes equalizer {
+
+            0%,
+            100% {
+                transform: scaleY(.16);
+                opacity: .66;
+            }
+
+            25% {
+                transform: scaleY(.48);
+                opacity: .86;
+            }
+
+            52% {
+                transform: scaleY(.94);
+                opacity: 1;
+            }
+
+            76% {
+                transform: scaleY(.38);
+                opacity: .82;
+            }
+        }
+
+        .time-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #d9c2ce;
+            font: .67rem Arial, sans-serif;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-row span {
+            min-width: 29px;
+        }
+
+        .time-row span:last-child {
+            text-align: right;
+        }
+
+        .time-row input {
+            flex: 1;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-x;
+            width: 100%;
+            min-width: 0;
+            height: 5px;
+            margin: 0;
+            border-radius: 99px;
+            accent-color: #e9a9bd;
+            cursor: pointer;
+        }
+
+        .time-row input::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(246, 216, 228, .25);
+        }
+
+        .time-row input::-webkit-slider-thumb {
+            width: 12px;
+            height: 12px;
+            margin-top: -3.5px;
+            border: 2px solid #fff0f5;
+            border-radius: 50%;
+            background: #e8a5b8;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, .35);
+            -webkit-appearance: none;
+        }
+
+        .time-row input::-moz-range-track {
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(246, 216, 228, .25);
+        }
+
+        .time-row input::-moz-range-thumb {
+            width: 9px;
+            height: 9px;
+            border: 2px solid #fff0f5;
+            border-radius: 50%;
+            background: #e8a5b8;
+        }
+
+        .music-note-text {
+            margin-top: 9px;
+            color: #cdb5c4;
+            font: .62rem Arial, sans-serif;
+            line-height: 1.4;
+            letter-spacing: .08px;
+            text-align: center;
+        }
+
+        .music-error {
+            display: none;
+            margin-top: 8px;
+            color: #ffc7d6;
+            font: .68rem Arial, sans-serif;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+
+        /* Minigame discreto, com espaço e proporções confortáveis no celular */
+        .game-card {
+            margin-top: 38px;
+            padding: 19px 17px 16px;
+            border: 1px solid rgba(242, 184, 203, .24);
+            border-radius: 21px;
+            background: linear-gradient(145deg, rgba(57, 39, 55, .97), rgba(31, 25, 37, .98));
+            box-shadow: 0 12px 28px #0004, inset 0 1px 0 #ffffff0d;
+            color: #fff2f5
+        }
+
+        .game-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px
+        }
+
+        .game-title {
+            font: normal 16px Georgia, serif;
+            color: #f8dce5
+        }
+
+        .game-subtitle {
+            margin-top: 4px;
+            color: #cbb3c1;
+            font: 11px Arial, sans-serif;
+            line-height: 1.4
+        }
+
+        .game-score {
+            color: #e9b2c4;
+            font: 12px Arial, sans-serif;
+            letter-spacing: .5px;
+            white-space: nowrap
+        }
+
+        #runnerCanvas {
+            display: block;
+            width: 100%;
+            height: clamp(190px, 54vw, 230px);
+            border-radius: 16px;
+            background: radial-gradient(ellipse at 50% 0%, rgba(170, 104, 137, .17), transparent 72%), linear-gradient(180deg, rgba(119, 75, 102, .12), rgba(25, 20, 32, .40));
+            border: 1px solid rgba(244, 194, 211, .16);
+            touch-action: pan-y
+        }
+
+        .game-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px
+        }
+
+        .game-status {
+            color: #d9bdcb;
+            font: 11px Arial, sans-serif;
+            line-height: 1.4
+        }
+
+        .game-stage {
+            position: relative;
+        }
+
+        .game-over {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: radial-gradient(ellipse at 50% 50%, rgba(27, 16, 29, .42), rgba(27, 16, 29, .72));
+            animation: gameOverIn .4s ease both;
+        }
+
+        .game-over[hidden] {
+            display: none;
+        }
+
+        @keyframes gameOverIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        @keyframes retryIn {
+            from {opacity: 0; transform: translateY(8px) scale(.94);}
+            to {opacity: 1; transform: none;}
+        }
+
+        .game-retry,
+        .surprise-actions button {
+            border: 1px solid #ffe6ee70;
+            border-radius: 99px;
+            padding: 9px 16px;
+            color: #4a2c3d;
+            background: linear-gradient(145deg, #f7cbd8, #df94ad);
+            font: 12px Arial, sans-serif;
+            cursor: pointer;
+            min-height: 38px
+        }
+
+        .game-retry {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 24px;
+            min-height: 46px;
+            border: 1px solid rgba(255, 236, 242, .6);
+            color: #4a2538;
+            background: linear-gradient(145deg, #fbd6e1, #e49ab3);
+            font: 15px/1 Georgia, serif;
+            letter-spacing: .4px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .35), 0 0 0 5px rgba(240, 168, 193, .14), inset 0 1px 0 rgba(255, 255, 255, .6);
+            animation: retryIn .45s .08s cubic-bezier(.2, .8, .2, 1) both;
+            transition: transform .18s ease, filter .18s ease, opacity .18s ease;
+        }
+
+        .game-retry svg {
+            width: 17px;
+            height: 17px;
+            flex: none;
+        }
+
+        .game-retry:hover {
+            filter: brightness(1.05);
+        }
+
+        .game-retry:active {
+            transform: scale(.95);
+        }
+
+        .game-retry:disabled {
+            opacity: .6;
+            pointer-events: none;
+        }
+
+        .game-retry:focus-visible {
+            outline: 2px solid #fff0f5;
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .game-over,
+            .game-retry {
+                animation: none;
+            }
+        }
+
+        .game-card.completed {
+            border-color: #efb7cb88;
+            box-shadow: 0 0 24px #dc8bac26
+        }
+
+        #surpriseModal {
+            position: fixed;
+            inset: 0;
+            z-index: 8;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+            background: #120913e8;
+            backdrop-filter: blur(13px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .7s, visibility .7s;
+            pointer-events: none;
+            overflow-y: auto
+        }
+
+        #surpriseModal.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto
+        }
+
+        .surprise-paper {
+            width: min(100%, 440px);
+            max-height: 92dvh;
+            overflow-y: auto;
+            padding: 25px 20px;
+            text-align: center;
+            color: #fff0f5;
+            border: 1px solid rgba(255, 220, 234, .28);
+            border-radius: 27px;
+            background: linear-gradient(145deg, rgba(91, 54, 78, .43), rgba(43, 31, 49, .48));
+            box-shadow: 0 25px 90px #0009, inset 0 1px 0 rgba(255, 235, 242, .13);
+            backdrop-filter: blur(30px) saturate(145%);
+            -webkit-backdrop-filter: blur(30px) saturate(145%);
+            transform: translateY(18px) scale(.96);
+            transition: transform .7s
+        }
+
+        #surpriseModal.show .surprise-paper {
+            transform: translateY(0) scale(1)
+        }
+
+        .surprise-kicker {
+            color: #f0b7ca;
+            font: 9px Arial, sans-serif;
+            letter-spacing: 3px
+        }
+
+        .surprise-paper h2 {
+            margin: 12px 0;
+            font: normal 24px Georgia, serif
+        }
+
+        .surprise-paper p {
+            color: #f4dce6;
+            font: 14px/1.65 Georgia, serif
+        }
+
+        .surprise-heart {
+            margin: 10px 0;
+            color: #f0aec5;
+            font-size: 25px
+        }
+
+        #surpriseVideo {
+            display: block;
+            width: 100%;
+            max-height: 48dvh;
+            margin: 17px auto 0;
+            background: #241522;
+            border: 1px solid rgba(193, 132, 155, .55);
+            border-radius: 17px 17px 0 0;
+            object-fit: contain;
+            box-shadow: 0 10px 25px rgba(83, 42, 62, .16)
+        }
+
+        .video-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 11px 12px;
+            border: 1px solid rgba(193, 132, 155, .45);
+            border-top: 0;
+            border-radius: 0 0 17px 17px;
+            background: linear-gradient(135deg, rgba(104, 60, 83, .97), rgba(58, 39, 58, .98));
+            box-shadow: 0 10px 25px rgba(83, 42, 62, .14)
+        }
+
+        .video-control-play {
+            display: grid;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border: 1px solid rgba(255, 232, 240, .55);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #f8d3df, #df9bb3);
+            color: #563348;
+            font: bold 13px Arial, sans-serif;
+            cursor: pointer
+        }
+
+        .video-time {
+            min-width: 31px;
+            color: #f5dce5;
+            font: 10px Arial, sans-serif;
+            font-variant-numeric: tabular-nums
+        }
+
+        .video-progress {
+            flex: 1;
+            min-width: 0;
+            height: 5px;
+            margin: 0;
+            accent-color: #e8a5b8;
+            cursor: pointer;
+            touch-action: pan-x
+        }
+
+        .video-progress::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(255, 226, 236, .28)
+        }
+
+        .video-progress::-webkit-slider-thumb {
+            width: 12px;
+            height: 12px;
+            margin-top: -3.5px;
+            border: 2px solid #fff1f5;
+            border-radius: 50%;
+            background: #e8a5b8;
+            -webkit-appearance: none
+        }
+
+        .video-progress::-moz-range-track {
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(255, 226, 236, .28)
+        }
+
+        .video-progress::-moz-range-thumb {
+            width: 9px;
+            height: 9px;
+            border: 2px solid #fff1f5;
+            border-radius: 50%;
+            background: #e8a5b8
+        }
+
+        .video-fullscreen {
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #f7dce6;
+            font-size: 17px;
+            cursor: pointer
+        }
+
+        .video-note {
+            margin-top: 9px;
+            color: #e4bfd0;
+            font: 10px/1.5 Arial, sans-serif
+        }
+
+        .surprise-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px
+        }
+
+        .surprise-actions button {
+            padding: 9px 18px;
+            background: #9b6178;
+            color: #fff7fa
+        }
+
+        .surprise-actions .later {
+            border: 0;
+            background: transparent;
+            color: #efc6d5;
+            padding: 5px
+        }
+
+        @media(max-width:600px) {
+            .footer {
+                top: calc(100svh - 174px);
+                width: calc(100vw - 32px)
+            }
+
+            .game-card {
+                margin-top: 34px;
+                padding: 17px 14px 15px;
+                border-radius: 20px
+            }
+
+            #runnerCanvas {
+                height: clamp(190px, 61vw, 225px);
+                border-radius: 14px;
+                touch-action: pan-y
+            }
+
+            .game-title {
+                font-size: 16px
+            }
+
+            .game-subtitle {
+                font-size: 11px;
+                line-height: 1.45
+            }
+
+            .game-score {
+                font-size: 12px;
+                white-space: nowrap
+            }
+
+            .game-bottom {
+                margin-top: 13px;
+                gap: 8px
+            }
+
+            .game-status {
+                font-size: 11px;
+                line-height: 1.4
+            }
+
+            .game-retry {
+                padding: 12px 22px;
+                font-size: 14px;
+                min-height: 44px
+            }
+
+            .surprise-paper {
+                padding: 23px 17px
+            }
+
+            .surprise-paper h2 {
+                font-size: 22px
+            }
+
+            #surpriseVideo {
+                max-height: 42dvh
+            }
+
+            .video-controls {
+                gap: 7px;
+                padding: 9px 10px
+            }
+
+            .video-control-play {
+                width: 32px;
+                height: 32px;
+                flex-basis: 32px
+            }
+        }
+
+        @media(max-height:650px) and (max-width:600px) {
+            .footer {
+                top: calc(100svh - 158px)
+            }
+        }
+
+
+        .hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .heading.hidden {
+            transform: translateY(-12px);
+        }
+
+        .footer.hidden {
+            transform: translate(-50%, 12px);
+        }
+
+        #hint {
+            position: fixed;
+            bottom: 5vh;
+            left: 0;
+            width: 100%;
+            color: #e7c4d1;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity .8s;
+            pointer-events: none;
+        }
+
+        #hint.visible {
+            opacity: .75;
+        }
+
+        #letterMessage {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(19, 10, 20, .80);
+            backdrop-filter: blur(12px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s, visibility 1s;
+        }
+
+        #letterMessage.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .paperContent {
+            position: relative;
+            width: min(100%, 380px);
+            margin: auto;
+            flex: none;
+            color: #3d2230;
+            text-align: center;
+            line-height: 1.75;
+            background: linear-gradient(140deg, #fffdf8, #f8ede3);
+            border: 1px solid #e8d0c4;
+            box-shadow: 0 25px 90px #0009;
+            transform: translateY(35px) scale(.92);
+            transition: transform 1s;
+        }
+
+        #letterMessage.show .paperContent {
+            transform: translateY(0) scale(1);
+        }
+
+        /* A rolagem fica aqui dentro; a moldura (::before) fica parada e contorna a carta inteira */
+        .paperScroll {
+            padding: 34px 26px;
+        }
+
+        .paperContent::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset: 9px;
+            border: 1px solid #dfc3b7;
+            pointer-events: none;
+        }
+
+        .paperContent .overline {
+            margin-bottom: 16px;
+            color: #8a4a64;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 3.5px;
+        }
+
+        .paperContent h2 {
+            margin-bottom: 16px;
+            color: #5a2a40;
+            font-size: 27px;
+            font-weight: normal;
+        }
+
+        .paperContent p {
+            color: #3d2230;
+            font-size: 16px;
+            line-height: 1.8;
+            text-align: left;
+            hyphens: none;
+            -webkit-hyphens: none;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        .paperContent p + p {
+            margin-top: 14px;
+        }
+
+        .paperContent .flower {
+            margin-top: 14px;
+            font-size: 29px;
+        }
+
+        .closeHint {
+            margin-top: 18px;
+            color: #7a4a5d;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            .heading {
+                top: max(30px, calc(var(--safe-top) + 20px));
+                left: 14px;
+                right: 14px;
+            }
+
+            .heading h1 {
+                font-size: clamp(22px, 6vw, 28px);
+            }
+
+            .heading p {
+                margin-top: 6px;
+                font-size: 8px;
+                letter-spacing: 1.7px;
+            }
+
+            .footer {
+                width: calc(100vw - 32px);
+            }
+
+            .music-player {
+                min-height: 150px;
+                padding: 15px 16px 13px;
+                border-radius: 21px;
+            }
+
+            .cover {
+                flex-basis: 51px;
+                width: 51px;
+                height: 51px;
+            }
+
+            .track strong {
+                font-size: .94rem;
+            }
+
+            .track small {
+                font-size: .66rem;
+            }
+
+            .play {
+                flex-basis: 41px;
+                width: 41px;
+                height: 41px;
+            }
+
+            .visualizer {
+                height: 29px;
+                gap: 7px;
+                margin: 9px 0 8px;
+            }
+
+            .visualizer i {
+                height: 25px;
+                flex-basis: 5px;
+                width: 5px;
+            }
+
+            .music-note-text {
+                font-size: .59rem;
+            }
+
+            #letterMessage {
+                padding: 18px 22px;
+            }
+
+            .paperContent {
+                max-width: 350px;
+            }
+
+            .paperScroll {
+                padding: 28px 22px;
+            }
+
+            .paperContent .overline {
+                margin-bottom: 12px;
+                font-size: 10px;
+                letter-spacing: 3px;
+            }
+
+            .paperContent h2 {
+                margin-bottom: 12px;
+                font-size: 25px;
+            }
+
+            .paperContent p {
+                font-size: 15px;
+                line-height: 1.7;
+            }
+
+            .paperContent .flower {
+                margin-top: 11px;
+                font-size: 25px;
+            }
+
+            .closeHint {
+                margin-top: 14px;
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .footer {
+                width: calc(100vw - 36px);
+            }
+
+            .music-player {
+                padding-left: 13px;
+                padding-right: 13px;
+            }
+
+            .visualizer {
+                gap: 6px;
+            }
+
+            .heading p {
+                letter-spacing: 1.45px;
+            }
+
+            .time-row {
+                gap: 6px;
+            }
+        }
+
+        @media (max-height: 720px) {
+            .heading {
+                top: max(24px, calc(var(--safe-top) + 15px));
+            }
+
+            .footer {
+                top: calc(100svh - 158px);
+                bottom: auto;
+            }
+
+            .music-player {
+                padding-top: 12px;
+                padding-bottom: 10px;
+                min-height: 0;
+            }
+
+            .cover {
+                width: 44px;
+                height: 44px;
+                flex-basis: 44px;
+            }
+
+            .visualizer {
+                height: 25px;
+                margin: 7px 0 6px;
+            }
+
+            .visualizer i {
+                height: 22px;
+            }
+
+            .music-note-text {
+                display: none;
+            }
+
+            #letterMessage {
+                padding-top: 14px;
+                padding-bottom: 14px;
+            }
+
+            .paperScroll {
+                padding-top: 23px;
+                padding-bottom: 23px;
+            }
+
+            .paperContent .overline {
+                margin-bottom: 10px;
+            }
+
+            .paperContent h2 {
+                margin-bottom: 10px;
+            }
+
+            .paperContent .flower {
+                margin-top: 8px;
+            }
+
+            .closeHint {
+                margin-top: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .music-player.playing .visualizer i {
+                animation-duration: 1.35s;
+            }
+
+            * {
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* ===== Ajustes iPhone / iOS ===== */
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        button {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        #hint {
+            bottom: max(5vh, calc(var(--safe-bottom) + 14px));
+        }
+
+        #letterMessage,
+        #surpriseModal {
+            -webkit-backdrop-filter: blur(12px);
+            overscroll-behavior: contain;
+        }
+
+        #letterMessage {
+            cursor: pointer;
+            padding-top: max(18px, var(--safe-top));
+            padding-bottom: max(18px, var(--safe-bottom));
+        }
+
+        #surpriseModal {
+            padding: max(18px, var(--safe-top)) max(18px, env(safe-area-inset-right, 0px)) max(18px, var(--safe-bottom)) max(18px, env(safe-area-inset-left, 0px));
+        }
+
+        /* Barras de progresso: área de toque maior e preenchimento rosa (iOS ignora accent-color) */
+        .time-row input,
+        .video-progress {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            height: 28px;
+            touch-action: pan-x;
+        }
+
+        .time-row input::-webkit-slider-runnable-track,
+        .video-progress::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #e8a5b8 var(--p, 0%), rgba(246, 216, 228, .25) var(--p, 0%));
+        }
+
+        .time-row input::-moz-range-progress,
+        .video-progress::-moz-range-progress {
+            height: 5px;
+            border-radius: 99px;
+            background: #e8a5b8;
+        }
+
+        /* ===== Botões play/pausa (SVG, rosa) ===== */
+        .play,
+        .video-control-play {
+            -webkit-appearance: none;
+            appearance: none;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #f3a9c1, #d9709a);
+            border: 1px solid rgba(255, 240, 245, .6);
+            box-shadow: 0 6px 16px rgba(150, 50, 95, .38), inset 0 1px 0 rgba(255, 255, 255, .45);
+        }
+
+        .play svg,
+        .video-control-play svg {
+            width: 46%;
+            height: 46%;
+            fill: currentColor;
+            pointer-events: none;
+            filter: drop-shadow(0 1px 2px rgba(110, 30, 70, .4));
+        }
+
+        .ic-pause {
+            display: none;
+        }
+
+        [data-playing="true"] .ic-play {
+            display: none;
+        }
+
+        [data-playing="true"] .ic-pause {
+            display: block;
+        }
+
+        .video-fullscreen {
+            display: grid;
+            place-items: center;
+            padding: 0;
+        }
+
+        /* ===== Equalizador ===== */
+        .visualizer {
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            height: 48px;
+            padding: 5px 2px;
+            contain: layout paint;
+        }
+
+        .visualizer .eq {
+            flex: 0 0 9px;
+            width: 9px;
+            height: 20%;
+            border-radius: 99px;
+            background: linear-gradient(to top, #c9708f, #e8a5b8 60%, #ffe0e9);
+            box-shadow: 0 0 6px rgba(230, 157, 182, .28);
+            animation: eqBar var(--d, 1s) ease-in-out var(--s, 0s) infinite alternate;
+            animation-play-state: paused;
+            will-change: height;
+        }
+
+        .music-player.playing .visualizer .eq {
+            animation-play-state: running;
+        }
+
+        .visualizer.fresh .eq {
+            animation: none;
+            height: var(--h0, 20%);
+            opacity: .7;
+        }
+
+        @keyframes eqBar {
+            0% {
+                height: 14%;
+            }
+
+            35% {
+                height: var(--a, 60%);
+            }
+
+            70% {
+                height: var(--b, 35%);
+            }
+
+            100% {
+                height: var(--c, 95%);
+            }
+        }
+
+        @media (max-height: 720px) {
+            .visualizer {
+                height: 40px;
+            }
+        }
+
+        /* Mini jogo: céu romântico */
+        #runnerCanvas {
+            background: linear-gradient(180deg, #34203f 0%, #5a3050 58%, #7b4061 100%);
+            border-color: rgba(244, 194, 211, .28);
+        }
+
+        /* Vídeo por link */
+        #videoEmbed[hidden],
+        .video-open[hidden] {
+            display: none;
+        }
+
+        #videoEmbed iframe {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            margin-top: 17px;
+            border: 1px solid rgba(193, 132, 155, .55);
+            border-radius: 17px;
+            background: #241522;
+        }
+
+        .video-open {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 20px;
+            border-radius: 99px;
+            color: #fff;
+            text-decoration: none;
+            font: 13px Arial, sans-serif;
+            background: linear-gradient(145deg, #f3a9c1, #d9709a);
+            border: 1px solid rgba(255, 240, 245, .6);
+            box-shadow: 0 6px 16px rgba(150, 50, 95, .3);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .visualizer .eq {
+                animation-duration: 1.6s;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="world"></div>
+
+
+    <div class="interface">
+
+        <div class="heading" id="heading">
+            <h1>Uma pequena surpresa</h1>
+            <p>DESENVOLVIDA POR THALYSSON, 
+                PARA EDUARDA LUCENA</p>
+        </div>
+
+        <div class="footer" id="footer">
+            <div class="music-player" id="musicPlayer">
+                <div class="music-top">
+                    <div class="cover"></div>
+                    <div class="track">
+                        <strong>Não Olhe Assim</strong>
+                        <small>Leandro &amp; Leonardo</small>
+                    </div>
+                    <button class="play" id="playButton" type="button" aria-label="Reproduzir música"
+                        data-playing="false"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true">
+                            <path transform="translate(-1.4 0)"
+                                d="M9 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10.5 4.64A1 1 0 0 0 9 5.5z" />
+                        </svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="6.4" y="5" width="3.9" height="14" rx="1.7" />
+                            <rect x="13.7" y="5" width="3.9" height="14" rx="1.7" />
+                        </svg></button>
+                </div>
+
+                <audio id="romanticAudio" preload="metadata" src="assets/nao-olhe-assim.mp3"></audio>
+
+                <div class="visualizer fresh" id="eq" aria-hidden="true"></div>
+
+                <div class="time-row">
+                    <span id="currentTime">0:00</span>
+                    <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="Progresso da música">
+                    <span id="duration">0:00</span>
+                </div>
+
+                <p class="music-note-text">Não Olhe Assim — Leandro &amp; Leonardo. Toque para ouvir. ♡</p>
+                <p class="music-error" id="audioError" role="status" aria-live="polite">Não foi possível carregar a
+                    música agora. Tente novamente em instantes ♡</p>
+            </div>
+            <section class="game-card" id="gameCard">
+                <div class="game-head">
+                    <div class="game-title">Pule, e descubra ♡</div>
+                    <div class="game-score"><span id="gameScore">0</span> / 150</div>
+                </div>
+                <div class="game-stage">
+                    <canvas id="runnerCanvas" width="600" height="220" aria-label="Toque para pular"></canvas>
+                    <div class="game-over" id="gameOver" hidden>
+                        <button class="game-retry" id="gameRetry" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+                            <span>Tentar novamente</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </div>
+    <div id="pageEndSpacer" aria-hidden="true"></div>
+    <div id="surpriseModal" role="dialog" aria-modal="true" aria-labelledby="surpriseTitle">
+        <div class="surprise-paper">
+            <div class="surprise-kicker"><!--VOCÊ DESBLOQUEOU UMA LEMBRANÇA--></div>
+            <h2 id="surpriseTitle">A HORA É AGORA</h2>
+            <p><!--Jorge & Mateus--></p>
+            <div class="surprise-heart"><!--♡--></div>
+            <video id="surpriseVideo" playsinline webkit-playsinline preload="none" aria-label="Clipe surpresa">
+                <source src="assets/clipe-surpresa.mp4" type="video/mp4">
+                Seu navegador não conseguiu carregar este vídeo.
+            </video>
+            <div class="video-controls" aria-label="Controles do vídeo">
+                <button class="video-control-play" id="videoPlay" type="button" aria-label="Reproduzir vídeo"
+                    data-playing="false"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true">
+                        <path transform="translate(-1.4 0)"
+                            d="M9 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10.5 4.64A1 1 0 0 0 9 5.5z" />
+                    </svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="6.4" y="5" width="3.9" height="14" rx="1.7" />
+                        <rect x="13.7" y="5" width="3.9" height="14" rx="1.7" />
+                    </svg></button>
+                <span class="video-time" id="videoCurrent">0:00</span>
+                <input class="video-progress" id="videoSeek" type="range" min="0" max="1000" value="0"
+                    aria-label="Progresso do vídeo">
+                <span class="video-time" id="videoDuration">0:00</span>
+                <button class="video-fullscreen" id="videoFullscreen" type="button" aria-label="Tela cheia"><svg
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true" width="18" height="18">
+                        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                    </svg></button>
+            </div>
+            <div id="videoEmbed" hidden></div>
+            <p class="video-note" id="videoNote">O clipe será carregado aqui quando a surpresa for desbloqueada. ♡</p>
+            <div class="surprise-actions"><button class="later" id="closeSurprise" type="button">GUARDAR ESSE
+                    CARINHO</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hint">TOQUE NA CARTA PARA FECHÁ-LA ♡</div>
+
+    <div id="letterMessage">
+        <div class="paperContent">
+        <div class="paperScroll">
+
+            <div class="overline">UMA CARTA ESPECIAL</div>
+
+            <h2>Oi, Duda. ❤️</h2>
+
+            <p>
+                Quero que saiba que, mesmo distantes fisicamente, penso em você.
+                Por isso, programei este site, feito exclusivamente para você.
+            </p>
+
+            <p>
+                Depois de tanto tempo conversando, a vida nos surpreendeu com a coincidência de finalmente nos
+                encontrarmos. E foi naquele momento que percebi que o tempo e o silêncio não haviam mudado o quanto
+                gosto de você.
+            </p>
+
+            <p>
+                Admiro sua beleza, mas vejo muito além de uma linda mulher. Admiro sua essência, seus princípios e a
+                pessoa que você é. A Eduarda que, mesmo com tantas coisas acontecendo, não deixa de ter um bom
+                coração.
+            </p>
+
+            <p>
+                Nunca se esqueça do quanto você é especial e saiba que alguém aqui lembrou de você com muito carinho.
+            </p>
+
+            <div class="flower"><!--🌹--></div>
+
+            <div class="closeHint">
+                TOQUE NA TELA PARA FECHAR A CARTA
+            </div>
+
+        </div>
+
+        </div>
+    </div>
+
+    <script>
+        /* ======================================================
+           VÍDEO SURPRESA — COLE AQUI O LINK DO VÍDEO
+           Aceita: link direto (.mp4/.webm/.mov), YouTube ou Google Drive.
+           Todos carregam aqui dentro da página (Vimeo e outros links também).
+           Obs.: sites como Instagram/TikTok bloqueiam isso; prefira YouTube, Drive ou .mp4
+           Deixe "" para usar o arquivo local assets/clipe-surpresa.mp4
+           ====================================================== */
+        window.SURPRISE_VIDEO_URL = "https://res.cloudinary.com/vik0a5c7/video/upload/v1796093285/clipe-surpresa.mp4";
+    </script>
+    <script>
+        (function () {
+            function paintRange(el) {el.style.setProperty("--p", ((Number(el.value) / (Number(el.max) || 1)) * 100) + "%");}
+
+            // Equalizador: 6 barras com ritmos orgânicos
+            const eqEl = document.getElementById("eq");
+            for (let i = 0; i < 6; i++) {
+                const r = n => {const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x);};
+                const bar = document.createElement("b");
+                bar.className = "eq";
+                bar.style.setProperty("--d", (.5 + r(1) * .75).toFixed(2) + "s");
+                bar.style.setProperty("--s", (-r(2) * 1.4).toFixed(2) + "s");
+                bar.style.setProperty("--a", Math.floor(35 + r(3) * 50) + "%");
+                bar.style.setProperty("--b", Math.floor(18 + r(4) * 40) + "%");
+                bar.style.setProperty("--c", Math.floor(55 + r(5) * 45) + "%");
+                bar.style.setProperty("--h0", Math.floor(16 + r(6) * 38) + "%");
+                eqEl.appendChild(bar);
+            }
+
+            // Altura da página acompanha o conteúdo real (evita corte no iPhone)
+            const footerEl = document.getElementById("footer"), spacerEl = document.getElementById("pageEndSpacer");
+            function fitSpacer() {
+                spacerEl.style.height = "calc(" + (footerEl.offsetTop + footerEl.offsetHeight + 32) + "px + env(safe-area-inset-bottom, 0px))";
+            }
+            if ("ResizeObserver" in window) new ResizeObserver(fitSpacer).observe(footerEl);
+            window.addEventListener("resize", fitSpacer);
+            fitSpacer();
+
+            // ======================================
+            // PLAYER DE MÚSICA
+            // ======================================
+
+            const audio = document.getElementById("romanticAudio");
+            const playButton = document.getElementById("playButton");
+            const seek = document.getElementById("seek");
+            const currentTimeLabel = document.getElementById("currentTime");
+            const durationLabel = document.getElementById("duration");
+            const musicCard = document.getElementById("musicPlayer");
+            const audioError = document.getElementById("audioError");
+
+            function formatTime(seconds) {
+                if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+                return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+            }
+
+            function showAudioError(message) {
+                audioError.textContent = message;
+                audioError.style.display = "block";
+            }
+            function hideAudioError() {audioError.style.display = "none";}
+            function syncPlayState() {
+                const isPlaying = !audio.paused && !audio.ended;
+                playButton.dataset.playing = String(isPlaying);
+                if (isPlaying) eqEl.classList.remove("fresh");
+                playButton.setAttribute("aria-label", isPlaying ? "Pausar música" : "Reproduzir música");
+                musicCard.classList.toggle("playing", isPlaying);
+            }
+
+            playButton.addEventListener("click", async (event) => {
+                event.stopPropagation();
+                if (audio.paused) {
+                    try {
+                        hideAudioError();
+                        await audio.play();
+                    } catch (error) {
+                        syncPlayState();
+                        showAudioError("Não foi possível tocar a música agora. Toque no botão para tentar de novo ♡");
+                        console.warn("Falha ao reproduzir o áudio:", error);
+                    }
+                } else {
+                    audio.pause();
+                }
+            });
+
+            audio.addEventListener("play", () => {syncPlayState(); hideAudioError();});
+            audio.addEventListener("playing", syncPlayState);
+            audio.addEventListener("pause", syncPlayState);
+            audio.addEventListener("ended", () => {
+                audio.currentTime = 0;
+                seek.value = "0";
+                currentTimeLabel.textContent = "0:00";
+                syncPlayState();
+            });
+
+            audio.addEventListener("loadedmetadata", () => {
+                const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+                durationLabel.textContent = formatTime(duration);
+                seek.max = String(Math.floor(duration));
+            });
+            audio.addEventListener("durationchange", () => {
+                if (Number.isFinite(audio.duration)) {
+                    durationLabel.textContent = formatTime(audio.duration);
+                    seek.max = String(Math.floor(audio.duration));
+                }
+            });
+            audio.addEventListener("timeupdate", () => {
+                currentTimeLabel.textContent = formatTime(audio.currentTime);
+                if (!seek.matches(":active") && document.activeElement !== seek) {
+                    seek.value = String(Math.floor(audio.currentTime || 0));
+                }
+            });
+            audio.addEventListener("error", () => {
+                syncPlayState();
+                console.warn("MP3 não carregou: assets/nao-olhe-assim.mp3");
+                showAudioError("Não foi possível carregar a música agora. Tente novamente em instantes ♡");
+            });
+            seek.addEventListener("input", () => {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    audio.currentTime = Math.min(Math.max(0, Number(seek.value)), audio.duration);
+                    currentTimeLabel.textContent = formatTime(audio.currentTime);
+                }
+            });
+
+            // MINI JOGO: 150 PONTOS DESBLOQUEIAM O CLIPE
+            const gameCanvas = document.getElementById("runnerCanvas");
+            const gameCtx = gameCanvas.getContext("2d");
+            const gameCard = document.getElementById("gameCard");
+            const gameOver = document.getElementById("gameOver");
+            const gameRetry = document.getElementById("gameRetry");
+            const gameScoreLabel = document.getElementById("gameScore");
+            const surpriseModal = document.getElementById("surpriseModal");
+            const surpriseVideo = document.getElementById("surpriseVideo");
+            const videoNote = document.getElementById("videoNote");
+            const videoPlay = document.getElementById("videoPlay");
+            const videoSeek = document.getElementById("videoSeek");
+            const videoCurrent = document.getElementById("videoCurrent");
+            const videoDuration = document.getElementById("videoDuration");
+            const videoFullscreen = document.getElementById("videoFullscreen");
+            const formatVideoTime = seconds => {
+                if (!Number.isFinite(seconds)) return "0:00";
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60).toString().padStart(2, "0");
+                return `${mins}:${secs}`;
+            };
+            function syncVideoControls() {
+                videoPlay.dataset.playing = String(!surpriseVideo.paused);
+                videoPlay.setAttribute("aria-label", surpriseVideo.paused ? "Reproduzir vídeo" : "Pausar vídeo");
+                videoCurrent.textContent = formatVideoTime(surpriseVideo.currentTime);
+                videoDuration.textContent = formatVideoTime(surpriseVideo.duration);
+                if (Number.isFinite(surpriseVideo.duration) && surpriseVideo.duration > 0 && document.activeElement !== videoSeek) {
+                    videoSeek.value = String(Math.round((surpriseVideo.currentTime / surpriseVideo.duration) * 1000));
+                    paintRange(videoSeek);
+                }
+            }
+            videoPlay.addEventListener("click", async () => {
+                if (surpriseVideo.paused) {
+                    try {await surpriseVideo.play();} catch (_) {videoNote.textContent = "Toque novamente para reproduzir o clipe. ♡";}
+                } else surpriseVideo.pause();
+                syncVideoControls();
+            });
+            surpriseVideo.addEventListener("click", () => {
+                if (surpriseVideo.paused) surpriseVideo.play().catch(() => { });
+                else surpriseVideo.pause();
+            });
+            videoSeek.addEventListener("input", () => {
+                if (Number.isFinite(surpriseVideo.duration) && surpriseVideo.duration > 0) {
+                    surpriseVideo.currentTime = (Number(videoSeek.value) / 1000) * surpriseVideo.duration;
+                    syncVideoControls();
+                }
+            });
+            ["timeupdate", "loadedmetadata", "play", "pause", "ended"].forEach(eventName => surpriseVideo.addEventListener(eventName, syncVideoControls));
+            videoFullscreen.addEventListener("click", () => {
+                if (surpriseVideo.requestFullscreen) Promise.resolve(surpriseVideo.requestFullscreen()).catch(() => { });
+                else if (surpriseVideo.webkitEnterFullscreen) surpriseVideo.webkitEnterFullscreen();
+            });
+            let gameRunning = false, gameFinished = false, gameScore = 0;
+            let runnerY = 0, runnerVelocity = 0, lastFrame = 0;
+            let gameWidth = 600, gameHeight = 220, gameScale = 1;
+            let obstacles = [], obstacleSequence = 0;
+            const playerX = () => gameWidth * .17;
+            const groundY = () => gameHeight * .79;
+            const heartSize = () => Math.max(12, 14 * gameScale); // meia-largura do coração
+            // O coração usa a linha de base central do texto; este deslocamento mantém
+            // a ponta inferior encostada no chão, sem ficar enterrada ou flutuando.
+            const playerGroundOffset = () => heartSize(); // ponta inferior apoiada no chão
+            const obstacleWidth = () => Math.max(18, gameWidth * .052);
+
+            function resizeGameCanvas() {
+                const rect = gameCanvas.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                gameWidth = rect.width;
+                gameHeight = rect.height;
+                gameScale = gameWidth / 390;
+                gameCanvas.width = Math.round(rect.width * dpr);
+                gameCanvas.height = Math.round(rect.height * dpr);
+                gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                dprG = dpr; buildSprites(); buildBackground();
+                if (!gameRunning && !gameFinished) {
+                    obstacles = [{x: gameWidth + 180, type: "ground", passed: false}];
+                }
+                drawGame();
+            }
+
+            function heartPath(c, s) {
+                c.beginPath();
+                c.moveTo(0, s);
+                c.bezierCurveTo(-s * .25, s * .8, -s * 1.12, s * .16, -s, -s * .32);
+                c.bezierCurveTo(-s * .9, -s * .78, -s * .25, -s * .82, 0, -s * .34);
+                c.bezierCurveTo(s * .25, -s * .82, s * .9, -s * .78, s, -s * .32);
+                c.bezierCurveTo(s * 1.12, s * .16, s * .25, s * .8, 0, s);
+                c.closePath();
+            }
+
+            // Imagens SVG leves (carregadas uma vez, como data URI)
+            const svgImg = svg => {
+                const i = new Image();
+                i.onload = () => {buildSprites(); if (!gameRunning) drawGame();};
+                i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+                return i;
+            };
+            const X = 'xmlns="http://www.w3.org/2000/svg"';
+            const IMG = {
+                heart: svgImg(`<svg ${X} viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3e0"/><stop offset="1" stop-color="#e2749b"/></linearGradient></defs><path d="M32 58C10 42 3 29 3 19 3 10 10 4 18 4c6 0 11 3 14 8 3-5 8-8 14-8 8 0 15 6 15 15 0 10-7 23-29 39z" fill="url(#g)" stroke="#fff0f5" stroke-width="2" stroke-linejoin="round"/><ellipse cx="19" cy="19" rx="6" ry="3.5" transform="rotate(-35 19 19)" fill="#fff" opacity=".6"/></svg>`),
+                rose: svgImg(`<svg ${X} viewBox="0 0 40 72"><path d="M20 72V34" stroke="#7fa57a" stroke-width="3" stroke-linecap="round"/><path d="M20 58C10 58 6 50 8 46c7 0 11 4 12 12zM20 50c10 0 14-8 12-12-7 0-11 4-12 12z" fill="#8fb487"/><circle cx="20" cy="22" r="16" fill="#e0628d"/><circle cx="20" cy="22" r="11" fill="#f08ab0"/><circle cx="20" cy="22" r="6" fill="#d6577f"/><path d="M20 14c6 0 9 5 6 9-3 4-9 3-9-1 0-3 3-4 5-3" fill="none" stroke="#fff0f5" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/></svg>`),
+                spark: svgImg(`<svg ${X} viewBox="0 0 40 40"><defs><radialGradient id="h"><stop offset="0" stop-color="#ffd0e0" stop-opacity=".6"/><stop offset="1" stop-color="#ffd0e0" stop-opacity="0"/></radialGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#f19ab8"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#h)"/><path d="M20 4c2 11 5 14 16 16-11 2-14 5-16 16-2-11-5-14-16-16 11-2 14-5 16-16z" fill="url(#s)" stroke="#fff" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round"/></svg>`)
+            };
+            const ready = im => im.complete && im.naturalWidth > 0;
+
+            let SP = {}, bgCanvas = null, dprG = 1;
+            // Rasteriza cada SVG uma única vez no tamanho final (evita re-render a cada frame)
+            function sprite(im, w, h) {
+                const c = document.createElement("canvas");
+                c.width = Math.max(1, Math.round(w * dprG)); c.height = Math.max(1, Math.round(h * dprG));
+                c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+                return c;
+            }
+            function buildSprites() {
+                if (![IMG.heart, IMG.rose, IMG.spark].every(ready)) return;
+                const D = heartSize() * 2.2, rh = 42 * gameScale, rw = rh * 40 / 72, sd = 28 * gameScale, fd = 10 * gameScale;
+                SP = {heart: sprite(IMG.heart, D, D), D, rose: sprite(IMG.rose, rw, rh), rw, rh, spark: sprite(IMG.spark, sd, sd), sd, mini: sprite(IMG.heart, fd, fd), fd};
+            }
+            // Cenário estático desenhado uma vez (lua, estrelas, colinas, chão)
+            function buildBackground() {
+                const w = gameWidth, h = gameHeight, floor = groundY(), sc = gameScale;
+                const c = document.createElement("canvas");
+                c.width = Math.round(w * dprG); c.height = Math.round(h * dprG);
+                const x = c.getContext("2d"); x.scale(dprG, dprG);
+                const mx = w * .82, my = h * .2;
+                const mg = x.createRadialGradient(mx, my, 0, mx, my, h * .3);
+                mg.addColorStop(0, "rgba(255,226,236,.55)"); mg.addColorStop(1, "rgba(255,214,228,0)");
+                x.fillStyle = mg; x.fillRect(0, 0, w, h);
+                x.fillStyle = "#ffeaf1"; x.beginPath(); x.arc(mx, my, h * .045, 0, 7); x.fill();
+                x.fillStyle = "rgba(255,226,238,.6)";
+                [[.13, .19], [.36, .29], [.66, .15], [.5, .1], [.27, .1], [.93, .42]].forEach(([sx, sy]) => {x.beginPath(); x.arc(w * sx, h * sy, 1.3, 0, 7); x.fill();});
+                x.fillStyle = "rgba(122,63,94,.45)";
+                x.beginPath(); x.moveTo(0, floor + 2); x.lineTo(0, floor - 18 * sc);
+                x.quadraticCurveTo(w * .18, floor - 46 * sc, w * .38, floor - 20 * sc);
+                x.quadraticCurveTo(w * .6, floor + 2, w * .78, floor - 28 * sc);
+                x.quadraticCurveTo(w * .92, floor - 44 * sc, w, floor - 16 * sc);
+                x.lineTo(w, floor + 2); x.closePath(); x.fill();
+                const gg = x.createLinearGradient(0, floor, 0, h);
+                gg.addColorStop(0, "rgba(226,140,172,.38)"); gg.addColorStop(1, "rgba(226,140,172,0)");
+                x.fillStyle = gg; x.fillRect(0, floor + 2, w, h - floor);
+                x.strokeStyle = "rgba(255,200,220,.4)"; x.lineWidth = 1.3;
+                x.beginPath(); x.moveTo(10, floor + 2); x.lineTo(w - 10, floor + 2); x.stroke();
+                bgCanvas = c;
+            }
+
+            function drawGame() {
+                const w = gameWidth, h = gameHeight, floor = groundY(), px = playerX(), sc = gameScale;
+                const t = performance.now() / 1000;
+                gameCtx.clearRect(0, 0, w, h);
+                if (bgCanvas) gameCtx.drawImage(bgCanvas, 0, 0, w, h);
+                if (SP.mini) {
+                    gameCtx.globalAlpha = .22;
+                    for (let i = 0; i < 4; i++) {
+                        const m = w + 40;
+                        const fx = ((((i * .27 + .08) * w - t * (7 + i * 3) * sc) % m) + m) % m - 20;
+                        gameCtx.drawImage(SP.mini, fx, h * (.14 + i * .11) + Math.sin(t + i) * 4, SP.fd, SP.fd);
+                    }
+                    gameCtx.globalAlpha = 1;
+                }
+                const hs = heartSize(), air = Math.min(runnerY / (60 * sc), 1);
+                gameCtx.fillStyle = "rgba(233,154,181," + (.28 * (1 - air * .7)).toFixed(2) + ")";
+                gameCtx.beginPath(); gameCtx.ellipse(px, floor + 2, hs * (.8 - air * .3), hs * .16, 0, 0, 7); gameCtx.fill();
+                gameCtx.save();
+                gameCtx.translate(px, floor - playerGroundOffset() - runnerY);
+                const beat = 1 + (gameRunning && runnerY < 1 ? Math.sin(t * 6.5) * .05 : 0);
+                gameCtx.rotate(Math.max(-.3, Math.min(.3, -runnerVelocity * .02)));
+                gameCtx.scale(beat, beat);
+                if (SP.heart) gameCtx.drawImage(SP.heart, -SP.D / 2, hs - SP.D * .906, SP.D, SP.D);
+                else {heartPath(gameCtx, hs); gameCtx.fillStyle = "#f0a0ba"; gameCtx.fill();}
+                gameCtx.restore();
+                for (const ob of obstacles) {
+                    if (ob.type === "ground") {if (SP.rose) gameCtx.drawImage(SP.rose, ob.x - SP.rw / 2, floor + 2 - SP.rh, SP.rw, SP.rh);}
+                    else if (SP.spark) gameCtx.drawImage(SP.spark, ob.x - SP.sd / 2, floor - 49 * sc - SP.sd / 2, SP.sd, SP.sd);
+                }
+            }
+
+            function resetGame() {
+                gameScore = 0; runnerY = 0; runnerVelocity = 0;
+                obstacles = [{x: gameWidth + 180, type: "ground", passed: false}];
+                obstacleSequence = 0; gameFinished = false;
+                gameScoreLabel.textContent = "0";
+                gameOver.hidden = true;
+                gameCard.classList.remove("completed");
+                drawGame();
+            }
+            function jump() {
+                if (gameRunning && runnerY <= 1) runnerVelocity = 12.2 * gameScale;
+            }
+            function spawnObstacle() {
+                obstacleSequence++;
+                // Alterna obstáculos no chão e no ar, com sequências mistas nas fases finais.
+                let type;
+                if (gameScore < 40) type = obstacleSequence % 3 === 0 ? "sky" : "ground";
+                else if (gameScore < 90) type = obstacleSequence % 2 === 0 ? "sky" : "ground";
+                else type = obstacleSequence % 2 === 0 ? "ground" : "sky";
+                const lastX = obstacles.length ? Math.max(...obstacles.map(ob => ob.x)) : gameWidth;
+                const difficulty = Math.min(gameScore / 150, 1);
+                // Obstáculos aparecem mais próximos conforme a jornada avança, mas ainda há tempo para reagir.
+                const gap = Math.max(gameWidth * .62, gameWidth * (.75 - difficulty * .11));
+                const nextX = Math.max(gameWidth + 22, lastX + gap);
+                obstacles.push({x: nextX, type, passed: false});
+                // Nas etapas finais, alguns obstáculos vêm em pares alternando céu e chão.
+                if (gameScore >= 50 && obstacleSequence % 2 === 0) {
+                    const pairGap = gameWidth * .68;
+                    const pairType = type === "ground" ? "sky" : "ground";
+                    obstacles.push({x: nextX + pairGap, type: pairType, passed: false});
+                }
+            }
+            function gameLoop(ts) {
+                if (!gameRunning) return;
+                const dt = Math.min((ts - lastFrame) / 16.67 || 1, 2);
+                lastFrame = ts;
+                const floor = groundY(), px = playerX();
+                const difficulty = Math.min(gameScore / 150, 1);
+                const currentSpeed = (4.8 + difficulty * 2.65) * gameScale;
+                runnerVelocity -= (.55 + difficulty * .08) * gameScale * dt;
+                runnerY = Math.max(0, runnerY + runnerVelocity * dt);
+                if (runnerY === 0) runnerVelocity = 0;
+
+                obstacles.forEach(ob => {
+                    ob.x -= currentSpeed * dt;
+                    if (!ob.passed && ob.x < px - obstacleWidth() * .7) {
+                        ob.passed = true;
+                        gameScore = Math.min(150, gameScore + 10);
+                        gameScoreLabel.textContent = String(gameScore);
+                    }
+                });
+                obstacles = obstacles.filter(ob => ob.x > -obstacleWidth() - 25);
+                if (obstacles.length < 3) spawnObstacle();
+
+                const playerCenterY = floor - playerGroundOffset() - runnerY;
+                const playerRadius = heartSize() * .72;
+                const hit = obstacles.some(ob => {
+                    const horizontal = Math.abs(ob.x - px) < playerRadius + obstacleWidth() * .62;
+                    if (!horizontal) return false;
+                    if (ob.type === "ground") {
+                        const flowerTop = floor - 25 * gameScale;
+                        return playerCenterY + playerRadius > flowerTop + 3 * gameScale;
+                    }
+                    const skyY = floor - 49 * gameScale;
+                    return Math.abs(playerCenterY - skyY) < playerRadius + 10 * gameScale;
+                });
+                if (hit) {
+                    gameRunning = false; window.__gameRunning = false;
+                    gameOver.hidden = false;
+                    gameRetry.disabled = true;
+                    setTimeout(() => {gameRetry.disabled = false;}, 500);
+                    drawGame(); return;
+                }
+                drawGame();
+                if (gameScore >= 150) {finishGame(); return;}
+                requestAnimationFrame(gameLoop);
+            }
+            function startGame() {
+                if (gameFinished) return;
+                resetGame(); gameRunning = true; window.__gameRunning = true;
+                lastFrame = 0;
+                requestAnimationFrame(gameLoop);
+            }
+
+            function setupSurpriseVideo() {
+                const url = String(window.SURPRISE_VIDEO_URL || "").trim();
+                const controls = document.querySelector(".video-controls");
+                const embed = document.getElementById("videoEmbed");
+                if (!url) {if (!surpriseVideo.currentSrc) surpriseVideo.load(); return;}
+                const mode = (video, ctl, frame) => {
+                    surpriseVideo.style.display = video ? "block" : "none";
+                    controls.style.display = ctl ? "flex" : "none";
+                    embed.hidden = !frame;
+                };
+                const frame = src => {
+                    if (!embed.firstChild) {
+                        const f = document.createElement("iframe");
+                        f.src = src; f.loading = "lazy"; f.allowFullscreen = true;
+                        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+                        embed.appendChild(f);
+                    }
+                    mode(false, false, true);
+                };
+                let m;
+                if ((m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/))) frame("https://www.youtube.com/embed/" + m[1] + "?playsinline=1&rel=0");
+                else if ((m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/))) frame("https://drive.google.com/file/d/" + m[1] + "/preview");
+                else if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/))) frame("https://player.vimeo.com/video/" + m[1]);
+                else if (/\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(url)) {
+                    if (surpriseVideo.getAttribute("src") !== url) {surpriseVideo.src = url; surpriseVideo.load();}
+                    mode(true, true, false);
+                } else frame(url);
+                videoNote.textContent = "Curiosidade: Os 150 pontos tem um motivo especial, representam o dia em que nos encontramos pessoalmente pela primeira vez. Basta remover o zero para descobrir esse detalhe. ❤️";
+            }
+
+            function finishGame() {
+                gameRunning = false; window.__gameRunning = false; gameFinished = true; gameScore = 150;
+                gameScoreLabel.textContent = "150";
+                gameOver.hidden = true;
+                gameCard.classList.add("completed");
+                audio.pause();
+                // Só carrega o arquivo quando a pessoa conquista a surpresa.
+                setupSurpriseVideo();
+                videoNote.textContent = "Toque no vídeo para assistir à sua surpresa. ♡";
+                setTimeout(() => surpriseModal.classList.add("show"), 550);
+            }
+            gameRetry.addEventListener("click", () => {
+                if (!gameRunning && !gameFinished) startGame();
+            });
+            gameCanvas.addEventListener("pointerdown", e => {
+                e.preventDefault();
+                if (gameRunning) jump();
+                else if (!gameFinished) startGame();
+                else {setupSurpriseVideo(); surpriseModal.classList.add("show");}
+            });
+            window.addEventListener("keydown", e => {
+                if ((e.code === "Space" || e.code === "ArrowUp") && gameRunning) {e.preventDefault(); jump();}
+            });
+            function closeSurpriseModal() {surpriseModal.classList.remove("show"); surpriseVideo.pause(); document.getElementById("videoEmbed").innerHTML = ""; syncVideoControls();}
+            document.getElementById("closeSurprise").addEventListener("click", closeSurpriseModal);
+            surpriseModal.addEventListener("click", e => {if (e.target === surpriseModal) closeSurpriseModal();});
+            surpriseVideo.addEventListener("error", () => {
+                videoNote.textContent = "Não foi possível carregar o vídeo agora. Tente novamente mais tarde. ♡";
+            });
+            surpriseVideo.addEventListener("loadeddata", () => {
+                videoNote.textContent = "Curiosidade: Os 150 pontos tem um motivo especial, representam o dia em que nos encontramos pessoalmente pela primeira vez. Basta remover o zero para descobrir esse detalhe. ❤️";
+                syncVideoControls();
+            });
+            if ("ResizeObserver" in window) new ResizeObserver(resizeGameCanvas).observe(gameCanvas);
+            window.addEventListener("resize", resizeGameCanvas);
+            resizeGameCanvas();
+
+
+            ["timeupdate", "loadedmetadata", "durationchange", "ended"].forEach(ev => audio.addEventListener(ev, () => paintRange(seek)));
+            seek.addEventListener("input", () => paintRange(seek));
+            videoSeek.addEventListener("input", () => paintRange(videoSeek));
+        })();
+    </script>
+
+    <script type="module">
+
+        import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+        import {gsap} from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js";
+
+        // ======================================
+        // CONFIGURAÇÃO DA CENA
+        // ======================================
+
+        const scene = new THREE.Scene();
+        scene.background = null;
+        scene.fog = new THREE.FogExp2("#241527", .035);
+
+        const camera = new THREE.PerspectiveCamera(
+            36,
+            innerWidth / innerHeight,
+            .1,
+            100
+        );
+
+        camera.position.set(0, 0, 9);
+
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true
+        });
+
+        const worldEl = document.getElementById("world");
+        renderer.setSize(worldEl.clientWidth || innerWidth, worldEl.clientHeight || innerHeight, false);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+        renderer.shadowMap.enabled = false;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        document.getElementById("world").appendChild(renderer.domElement);
+
+        // ======================================
+        // ILUMINAÇÃO
+        // ======================================
+
+        scene.add(new THREE.AmbientLight("#f5d9e4", 1.5));
+
+        const keyLight = new THREE.DirectionalLight("#ffe5df", 3);
+        keyLight.position.set(-3, 5, 6);
+        scene.add(keyLight);
+
+        const pinkLight = new THREE.PointLight("#ed8fb4", 25, 12);
+        pinkLight.position.set(3, 2, 3);
+        scene.add(pinkLight);
+
+        const sideLight = new THREE.PointLight("#d68bb4", 15, 10);
+        sideLight.position.set(-4, -1, 2);
+        scene.add(sideLight);
+
+        // ======================================
+        // MATERIAIS
+        // ======================================
+
+        const envelopeMaterial = new THREE.MeshStandardMaterial({
+            color: "#d9b1bc",
+            roughness: .4,
+            metalness: .04
+        });
+
+        const darkPink = new THREE.MeshStandardMaterial({
+            color: "#bc8295",
+            roughness: .55
+        });
+
+        const waxMaterial = new THREE.MeshPhysicalMaterial({
+            color: "#a63859",
+            roughness: .25,
+            clearcoat: 1,
+            clearcoatRoughness: .15
+        });
+
+        const goldMaterial = new THREE.MeshStandardMaterial({
+            color: "#d6ae79",
+            metalness: .75,
+            roughness: .25
+        });
+
+        // ======================================
+        // GRUPO PRINCIPAL
+        // ======================================
+
+        // Abas visíveis também de frente (corrige aba superior/lateral invisíveis)
+        envelopeMaterial.side = darkPink.side = THREE.DoubleSide;
+
+        const floating = new THREE.Group();
+        scene.add(floating);
+
+        const envelope = new THREE.Group();
+        floating.add(envelope);
+
+        // Envelope com espessura
+        const body = new THREE.Mesh(
+            new THREE.BoxGeometry(3.2, 2.25, .15),
+            envelopeMaterial
+        );
+
+        body.castShadow = true;
+        body.receiveShadow = true;
+        envelope.add(body);
+
+        // ======================================
+        // PAPEL INTERNO
+        // ======================================
+
+        const letter = new THREE.Group();
+
+        letter.position.set(0, -.25, .10);
+        envelope.add(letter);
+
+        const letterBody = new THREE.Mesh(
+            new THREE.BoxGeometry(2.7, 1.8, .035),
+            new THREE.MeshStandardMaterial({
+                color: "#fff8ed",
+                roughness: .85
+            })
+        );
+
+        letter.add(letterBody);
+
+        // Textura com escrita
+        const paperCanvas = document.createElement("canvas");
+        paperCanvas.width = 800;
+        paperCanvas.height = 1100;
+
+        const ctx = paperCanvas.getContext("2d");
+
+        ctx.fillStyle = "#fff8ed";
+        ctx.fillRect(0, 0, 800, 1100);
+
+        ctx.strokeStyle = "#dfc5b8";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(35, 35, 730, 1030);
+
+        ctx.fillStyle = "#a06a7e";
+        ctx.textAlign = "center";
+
+        ctx.font = "28px Georgia";
+        ctx.fillText("ESCRITO COM CARINHO", 400, 220);
+
+        ctx.font = "57px Georgia";
+        ctx.fillText("Para você ♡", 400, 360);
+
+        ctx.font = "29px Georgia";
+        ctx.fillStyle = "#946e7b";
+        ctx.fillText("Uma pequena lembrança", 400, 500);
+        ctx.fillText("de alguém que deseja", 400, 560);
+        ctx.fillText("ver você sorrir.", 400, 620);
+
+        ctx.font = "70px Georgia";
+        ctx.fillText("♡", 400, 790);
+
+        const paperTexture = new THREE.CanvasTexture(paperCanvas);
+        paperTexture.colorSpace = THREE.SRGBColorSpace;
+
+        const letterFace = new THREE.Mesh(
+            new THREE.PlaneGeometry(2.67, 1.77),
+            new THREE.MeshStandardMaterial({
+                map: paperTexture,
+                roughness: .85
+            })
+        );
+
+        letterFace.position.z = .025;
+        letter.add(letterFace);
+
+        // ======================================
+        // DOBRA FRONTAL DO ENVELOPE
+        // ======================================
+
+        function triangle(points, material) {
+
+            const geo = new THREE.BufferGeometry();
+
+            geo.setAttribute(
+                "position",
+                new THREE.Float32BufferAttribute(points, 3)
+            );
+
+            geo.setIndex([0, 1, 2]);
+            geo.computeVertexNormals();
+
+            const mesh = new THREE.Mesh(
+                geo,
+                material
+            );
+
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+
+            return mesh;
+        }
+
+        // Aba inferior
+        const bottomFlap = triangle([
+            -1.6, -1.125, .105,
+            1.6, -1.125, .105,
+            0, -.05, .11
+        ], envelopeMaterial);
+
+        envelope.add(bottomFlap);
+
+        // Laterais
+        const leftFlap = triangle([
+            -1.6, -1.125, .11,
+            -1.6, 1.125, .11,
+            0, 0, .12
+        ], darkPink);
+
+        const rightFlap = triangle([
+            1.6, -1.125, .11,
+            1.6, 1.125, .11,
+            0, 0, .12
+        ], envelopeMaterial);
+
+        envelope.add(leftFlap, rightFlap);
+
+        // ======================================
+        // ABA SUPERIOR ARTICULADA
+        // ======================================
+
+        const topPivot = new THREE.Group();
+
+        topPivot.position.set(0, 1.125, .14);
+        envelope.add(topPivot);
+
+        const topFlap = triangle([
+            -1.6, 0, 0,
+            1.6, 0, 0,
+            0, -1.35, .025
+        ], envelopeMaterial);
+
+        topPivot.add(topFlap);
+
+        // ======================================
+        // CONTORNO DOURADO
+        // ======================================
+
+        const border = new THREE.Mesh(
+            new THREE.BoxGeometry(3.08, 2.13, .012),
+            new THREE.MeshStandardMaterial({
+                color: "#d5b49a",
+                metalness: .45,
+                roughness: .5
+            })
+        );
+
+        border.position.z = -.083;
+        envelope.add(border);
+
+        // ======================================
+        // SELO DE CERA
+        // ======================================
+
+        const seal = new THREE.Group();
+
+        seal.position.set(0, .05, .22);
+        envelope.add(seal);
+
+        const wax = new THREE.Mesh(
+            new THREE.CylinderGeometry(.31, .34, .10, 48),
+            waxMaterial
+        );
+
+        wax.rotation.x = Math.PI / 2;
+        wax.castShadow = true;
+        seal.add(wax);
+
+        // Coração em relevo
+        const heartShape = new THREE.Shape();
+
+        heartShape.moveTo(0, .15);
+        heartShape.bezierCurveTo(-.5, .55, -.8, .05, 0, -.45);
+        heartShape.bezierCurveTo(.8, .05, .5, .55, 0, .15);
+
+        const heartGeo = new THREE.ExtrudeGeometry(
+            heartShape,
+            {
+                depth: .04,
+                bevelEnabled: true,
+                bevelSegments: 3,
+                bevelSize: .025,
+                bevelThickness: .025
+            }
+        );
+
+        const heart = new THREE.Mesh(
+            heartGeo,
+            new THREE.MeshStandardMaterial({
+                color: "#f1b2c2",
+                roughness: .35
+            })
+        );
+
+        heart.rotation.x = 0;
+        heart.position.set(0, 0, .065);
+        heart.scale.set(.36, .36, .36);
+        seal.add(heart);
+
+        // ======================================
+        // DETALHES METÁLICOS
+        // ======================================
+
+        const ornament = new THREE.Mesh(
+            new THREE.TorusGeometry(.025, .009, 8, 24),
+            goldMaterial
+        );
+
+        ornament.position.set(0, .83, .115);
+        envelope.add(ornament);
+
+        // ======================================
+        // PARTÍCULAS FLUTUANTES
+        // ======================================
+
+        const particles = new THREE.Group();
+        scene.add(particles);
+
+        const particleMaterial = new THREE.MeshBasicMaterial({
+            color: "#f7cadc",
+            transparent: true,
+            opacity: .75
+        });
+
+        const particleList = [];
+
+        for (let i = 0; i < 45; i++) {
+
+            const particle = new THREE.Mesh(
+                new THREE.SphereGeometry(
+                    .012 + Math.random() * .018,
+                    8, 8
+                ),
+                particleMaterial
+            );
+
+            particle.position.set(
+                (Math.random() - .5) * 8,
+                (Math.random() - .5) * 7,
+                -1 + Math.random() * 2
+            );
+
+            particles.add(particle);
+            particleList.push(particle);
+        }
+
+        // ======================================
+        // CONTROLE DE INTERAÇÃO
+        // ======================================
+
+        let isOpen = false;
+        let animating = false;
+        let baseScale = window.innerWidth < 600 ? 0.75 : 1;
+        let baseY = window.innerWidth < 600 ? 0.66 : 0;
+        floating.position.y = baseY;
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        const hitArea = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.1, 3.2),
+            new THREE.MeshBasicMaterial({
+                transparent: true,
+                opacity: 0,
+                side: THREE.DoubleSide
+            })
+        );
+
+        hitArea.position.z = .35;
+        envelope.add(hitArea);
+
+        function interact() {
+
+            if (animating) return;
+
+            if (!isOpen) {
+                openLetter();
+            } else {
+                closeLetter();
+            }
+        }
+
+        renderer.domElement.addEventListener("pointerdown", e => {
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+
+            const hits = raycaster.intersectObjects(
+                [hitArea, body, topFlap, bottomFlap],
+                false
+            );
+
+            if (hits.length) {
+                interact();
+            }
+
+        });
+
+        // ======================================
+        // ANIMAÇÃO DE ABERTURA
+        // ======================================
+
+        function openLetter() {
+
+            animating = true;
+            isOpen = true;
+
+
+            document.getElementById("heading").classList.add("hidden");
+            document.getElementById("footer").classList.add("hidden");
+
+            // A câmera se aproxima da carta
+            gsap.to(camera.position, {
+                z: 7.3,
+                y: .15,
+                duration: 1.3,
+                ease: "power3.inOut"
+            });
+
+            // Carta se aproxima delicadamente
+            gsap.to(floating.scale, {
+                x: baseScale * 1.025,
+                y: baseScale * 1.025,
+                z: baseScale * 1.025,
+                duration: 1,
+                ease: "power2.out"
+            });
+
+            // Selo se desfaz
+            gsap.to(seal.scale, {
+                x: 0,
+                y: 0,
+                z: 0,
+                duration: .4,
+                delay: .2,
+                ease: "back.in"
+            });
+
+            // Aba abre
+            gsap.to(topPivot.rotation, {
+                x: Math.PI,
+                duration: 1.15,
+                delay: .25,
+                ease: "power3.inOut"
+            });
+
+            // Carta emerge
+            gsap.to(letter.position, {
+                y: .55,
+                z: .24,
+                duration: 1.4,
+                delay: .55,
+                ease: "power3.out"
+            });
+
+            // Carta se inclina para a frente
+            gsap.to(letter.rotation, {
+                x: -.06,
+                duration: 1,
+                delay: 1,
+                ease: "power2.out"
+            });
+
+            // Iluminação cresce
+            gsap.to(pinkLight, {
+                intensity: 38,
+                duration: 1.5
+            });
+
+            // Mensagem aparece depois da animação
+            setTimeout(() => {
+
+                document.getElementById("letterMessage")
+                    .classList.add("show");
+
+                document.getElementById("hint")
+                    .classList.add("visible");
+
+                animating = false;
+
+            }, 2100);
+        }
+
+        // ======================================
+        // ANIMAÇÃO DE FECHAMENTO
+        // ======================================
+
+        function closeLetter() {
+
+            animating = true;
+            document.getElementById("letterMessage")
+                .classList.remove("show");
+
+            document.getElementById("hint")
+                .classList.remove("visible");
+
+            setTimeout(() => {
+
+                gsap.to(letter.position, {
+                    y: -.25,
+                    z: .10,
+                    duration: 1,
+                    ease: "power3.inOut"
+                });
+
+                gsap.to(letter.rotation, {
+                    x: 0,
+                    duration: .9
+                });
+
+                gsap.to(topPivot.rotation, {
+                    x: 0,
+                    duration: 1,
+                    delay: .45,
+                    ease: "power3.inOut"
+                });
+
+                gsap.to(seal.scale, {
+                    x: 1,
+                    y: 1,
+                    z: 1,
+                    duration: .65,
+                    delay: 1.05,
+                    ease: "back.out(2)"
+                });
+
+                gsap.to(floating.scale, {
+                    x: baseScale,
+                    y: baseScale,
+                    z: baseScale,
+                    duration: 1
+                });
+
+                gsap.to(camera.position, {
+                    z: 9,
+                    y: 0,
+                    duration: 1.2,
+                    ease: "power3.inOut"
+                });
+
+                gsap.to(pinkLight, {
+                    intensity: 25,
+                    duration: 1
+                });
+
+                setTimeout(() => {
+
+                    isOpen = false;
+                    animating = false;
+
+                    document.getElementById("heading")
+                        .classList.remove("hidden");
+
+                    document.getElementById("footer")
+                        .classList.remove("hidden");
+
+                }, 1600);
+
+            }, 450);
+        }
+
+        // ======================================
+        // TOQUE FORA DA CARTA PARA FECHAR
+        // ======================================
+
+        document.getElementById("letterMessage")
+            .addEventListener("click", e => {
+
+                if (isOpen && !animating) closeLetter();
+
+            });
+
+        // ======================================
+        // MOVIMENTO NATURAL DA CARTA
+        // ======================================
+
+        let pointerX = 0;
+        let pointerY = 0;
+
+        window.addEventListener("pointermove", e => {
+
+            pointerX = (e.clientX / innerWidth - .5);
+            pointerY = (e.clientY / innerHeight - .5);
+
+        });
+
+        // ======================================
+        // LOOP DE ANIMAÇÃO
+        // ======================================
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+
+            requestAnimationFrame(animate);
+
+            const t = clock.getElapsedTime();
+
+            if (!isOpen && !animating) {
+
+                // Flutuação delicada
+                floating.position.y =
+                    baseY + Math.sin(t * 1.15) * .075;
+
+                // Inclinação suave
+                floating.rotation.z =
+                    Math.sin(t * .65) * .025;
+
+                floating.rotation.y =
+                    Math.sin(t * .5) * .035;
+
+                // Coração pulsa
+                const pulse =
+                    1 + Math.sin(t * 2.5) * .035;
+
+                if (seal.scale.x > .5) {
+                    seal.scale.set(pulse, pulse, pulse);
+                }
+            }
+
+            // Pequena resposta ao movimento do usuário
+            if (!isOpen) {
+
+                floating.rotation.y +=
+                    (pointerX * .10 - floating.rotation.y) * .008;
+
+                floating.rotation.x +=
+                    (-pointerY * .08 - floating.rotation.x) * .008;
+            }
+
+            // Partículas
+            particleList.forEach((p, i) => {
+
+                p.position.y +=
+                    Math.sin(t * .5 + i) * .0008;
+
+                p.position.x +=
+                    Math.sin(t * .3 + i) * .0003;
+
+            });
+
+            // não renderiza a carta enquanto joga ou quando está fora da tela
+            if (!(window.__gameRunning && !isOpen) && worldEl.getBoundingClientRect().bottom > 0) renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // ======================================
+        // RESPONSIVIDADE
+        // ======================================
+
+        function resize() {
+
+            const vw = worldEl.clientWidth || innerWidth, vh = worldEl.clientHeight || innerHeight;
+            camera.aspect = vw / vh;
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(vw, vh, false);
+            renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+
+            // Mantém a carta confortável no celular
+            const narrow = vw < 600;
+            baseScale = narrow ? (vh < 720 ? 0.70 : 0.75) : 1;
+            baseY = narrow ? (vh < 720 ? 0.50 : 0.66) : 0;
+            floating.position.y = baseY;
+            const currentScale = isOpen ? baseScale * 1.025 : baseScale;
+            if (!animating) gsap.set(floating.scale, {x: currentScale, y: currentScale, z: currentScale});
+
+        }
+
+        window.addEventListener("resize", resize);
+        if ("ResizeObserver" in window) new ResizeObserver(resize).observe(worldEl);
+        resize();
+
+
+    </script>
+
+</body>
+
+</html>

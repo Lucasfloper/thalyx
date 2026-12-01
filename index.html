@@ -497,13 +497,25 @@
         }
 
         @keyframes gameOverIn {
-            from {opacity: 0;}
-            to {opacity: 1;}
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
 
         @keyframes retryIn {
-            from {opacity: 0; transform: translateY(8px) scale(.94);}
-            to {opacity: 1; transform: none;}
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(.94);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
         }
 
         .game-retry,
@@ -559,6 +571,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .game-over,
             .game-retry {
                 animation: none;
@@ -952,7 +965,7 @@
             overflow-wrap: break-word;
         }
 
-        .paperContent p + p {
+        .paperContent p+p {
             margin-top: 14px;
         }
 
@@ -1372,9 +1385,6 @@
     <div class="interface">
 
         <div class="heading" id="heading">
-            <h1>Uma pequena surpresa</h1>
-            <p>DESENVOLVIDA POR THALYSSON, 
-                PARA EDUARDA LUCENA</p>
         </div>
 
         <div class="footer" id="footer">
@@ -1405,7 +1415,7 @@
                     <span id="duration">0:00</span>
                 </div>
 
-                <p class="music-note-text">Não Olhe Assim — Leandro &amp; Leonardo. Toque para ouvir. ♡</p>
+                <p class="music-note-text"></p>
                 <p class="music-error" id="audioError" role="status" aria-live="polite">Não foi possível carregar a
                     música agora. Tente novamente em instantes ♡</p>
             </div>
@@ -1418,7 +1428,11 @@
                     <canvas id="runnerCanvas" width="600" height="220" aria-label="Toque para pular"></canvas>
                     <div class="game-over" id="gameOver" hidden>
                         <button class="game-retry" id="gameRetry" type="button">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+                                <path d="M20 4v5h-5" />
+                            </svg>
                             <span>Tentar novamente</span>
                         </button>
                     </div>
@@ -1469,43 +1483,23 @@
 
     <div id="letterMessage">
         <div class="paperContent">
-        <div class="paperScroll">
+            <div class="paperScroll">
 
-            <div class="overline">UMA CARTA ESPECIAL</div>
-
-            <h2>Oi, Duda. ❤️</h2>
-
-            <p>
-                Quero que saiba que, mesmo distantes fisicamente, penso em você.
-                Por isso, programei este site, feito exclusivamente para você.
-            </p>
-
-            <p>
-                Depois de tanto tempo conversando, a vida nos surpreendeu com a coincidência de finalmente nos
-                encontrarmos. E foi naquele momento que percebi que o tempo e o silêncio não haviam mudado o quanto
-                gosto de você.
-            </p>
-
-            <p>
-                Admiro sua beleza, mas vejo muito além de uma linda mulher. Admiro sua essência, seus princípios e a
-                pessoa que você é. A Eduarda que, mesmo com tantas coisas acontecendo, não deixa de ter um bom
-                coração.
-            </p>
-
-            <p>
-                Nunca se esqueça do quanto você é especial e saiba que alguém aqui lembrou de você com muito carinho.
-            </p>
-
-            <div class="flower"></div>
-
-            <div class="closeHint">
-                TOQUE NA TELA PARA FECHAR A CARTA
             </div>
 
         </div>
-
-        </div>
     </div>
+
+    <script>
+        /* Textos montados ao abrir a página (não ficam no HTML puro, para a prévia do link não mostrá-los) */
+        (function () {
+            function d(b) { var a = atob(b), u = new Uint8Array(a.length); for (var i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); return new TextDecoder("utf-8").decode(u); }
+            function put(sel, b) { var el = document.querySelector(sel); if (el) el.innerHTML = d(b); }
+            put("#heading", "DQogICAgICAgICAgICA8aDE+VW1hIHBlcXVlbmEgc3VycHJlc2E8L2gxPg0KICAgICAgICAgICAgPHA+REVTRU5WT0xWSURBIFBPUiBUSEFMWVNTT04sIA0KICAgICAgICAgICAgICAgIFBBUkEgRURVQVJEQSBMVUNFTkE8L3A+");
+            put(".paperScroll", "DQoNCiAgICAgICAgICAgIDxkaXYgY2xhc3M9Im92ZXJsaW5lIj5VTUEgQ0FSVEEgRVNQRUNJQUw8L2Rpdj4NCg0KICAgICAgICAgICAgPGgyPk9pLCBEdWRhLiDinaTvuI88L2gyPg0KDQogICAgICAgICAgICA8cD4NCiAgICAgICAgICAgICAgICBRdWVybyBxdWUgc2FpYmEgcXVlLCBtZXNtbyBkaXN0YW50ZXMgZmlzaWNhbWVudGUsIHBlbnNvIGVtIHZvY8OqLg0KICAgICAgICAgICAgICAgIFBvciBpc3NvLCBwcm9ncmFtZWkgZXN0ZSBzaXRlLCBmZWl0byBleGNsdXNpdmFtZW50ZSBwYXJhIHZvY8OqLg0KICAgICAgICAgICAgPC9wPg0KDQogICAgICAgICAgICA8cD4NCiAgICAgICAgICAgICAgICBEZXBvaXMgZGUgdGFudG8gdGVtcG8gY29udmVyc2FuZG8sIGEgdmlkYSBub3Mgc3VycHJlZW5kZXUgY29tIGEgY29pbmNpZMOqbmNpYSBkZSBmaW5hbG1lbnRlIG5vcw0KICAgICAgICAgICAgICAgIGVuY29udHJhcm1vcy4gRSBmb2kgbmFxdWVsZSBtb21lbnRvIHF1ZSBwZXJjZWJpIHF1ZSBvIHRlbXBvIGUgbyBzaWzDqm5jaW8gbsOjbyBoYXZpYW0gbXVkYWRvIG8gcXVhbnRvDQogICAgICAgICAgICAgICAgZ29zdG8gZGUgdm9jw6ouDQogICAgICAgICAgICA8L3A+DQoNCiAgICAgICAgICAgIDxwPg0KICAgICAgICAgICAgICAgIEFkbWlybyBzdWEgYmVsZXphLCBtYXMgdmVqbyBtdWl0byBhbMOpbSBkZSB1bWEgbGluZGEgbXVsaGVyLiBBZG1pcm8gc3VhIGVzc8OqbmNpYSwgc2V1cyBwcmluY8OtcGlvcyBlIGENCiAgICAgICAgICAgICAgICBwZXNzb2EgcXVlIHZvY8OqIMOpLiBBIEVkdWFyZGEgcXVlLCBtZXNtbyBjb20gdGFudGFzIGNvaXNhcyBhY29udGVjZW5kbywgbsOjbyBkZWl4YSBkZSB0ZXIgdW0gYm9tDQogICAgICAgICAgICAgICAgY29yYcOnw6NvLg0KICAgICAgICAgICAgPC9wPg0KDQogICAgICAgICAgICA8cD4NCiAgICAgICAgICAgICAgICBOdW5jYSBzZSBlc3F1ZcOnYSBkbyBxdWFudG8gdm9jw6ogw6kgZXNwZWNpYWwgZSBzYWliYSBxdWUgYWxndcOpbSBhcXVpIGxlbWJyb3UgZGUgdm9jw6ogY29tIG11aXRvIGNhcmluaG8uDQogICAgICAgICAgICA8L3A+DQoNCiAgICAgICAgICAgIDxkaXYgY2xhc3M9ImZsb3dlciI+PC9kaXY+DQoNCiAgICAgICAgICAgIDxkaXYgY2xhc3M9ImNsb3NlSGludCI+DQogICAgICAgICAgICAgICAgVE9RVUUgTkEgVEVMQSBQQVJBIEZFQ0hBUiBBIENBUlRBDQogICAgICAgICAgICA8L2Rpdj4=");
+            put(".music-note-text", "TsOjbyBPbGhlIEFzc2ltIOKAlCBMZWFuZHJvICZhbXA7IExlb25hcmRvLiBUb3F1ZSBwYXJhIG91dmlyLiDimaE=");
+        })();
+    </script>
 
     <script>
         /* ======================================================
@@ -1519,12 +1513,12 @@
     </script>
     <script>
         (function () {
-            function paintRange(el) {el.style.setProperty("--p", ((Number(el.value) / (Number(el.max) || 1)) * 100) + "%");}
+            function paintRange(el) { el.style.setProperty("--p", ((Number(el.value) / (Number(el.max) || 1)) * 100) + "%"); }
 
             // Equalizador: 6 barras com ritmos orgânicos
             const eqEl = document.getElementById("eq");
             for (let i = 0; i < 6; i++) {
-                const r = n => {const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x);};
+                const r = n => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
                 const bar = document.createElement("b");
                 bar.className = "eq";
                 bar.style.setProperty("--d", (.5 + r(1) * .75).toFixed(2) + "s");
@@ -1566,7 +1560,7 @@
                 audioError.textContent = message;
                 audioError.style.display = "block";
             }
-            function hideAudioError() {audioError.style.display = "none";}
+            function hideAudioError() { audioError.style.display = "none"; }
             function syncPlayState() {
                 const isPlaying = !audio.paused && !audio.ended;
                 playButton.dataset.playing = String(isPlaying);
@@ -1591,7 +1585,7 @@
                 }
             });
 
-            audio.addEventListener("play", () => {syncPlayState(); hideAudioError();});
+            audio.addEventListener("play", () => { syncPlayState(); hideAudioError(); });
             audio.addEventListener("playing", syncPlayState);
             audio.addEventListener("pause", syncPlayState);
             audio.addEventListener("ended", () => {
@@ -1663,7 +1657,7 @@
             }
             videoPlay.addEventListener("click", async () => {
                 if (surpriseVideo.paused) {
-                    try {await surpriseVideo.play();} catch (_) {videoNote.textContent = "Toque novamente para reproduzir o clipe. ♡";}
+                    try { await surpriseVideo.play(); } catch (_) { videoNote.textContent = "Toque novamente para reproduzir o clipe. ♡"; }
                 } else surpriseVideo.pause();
                 syncVideoControls();
             });
@@ -1706,7 +1700,7 @@
                 gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 dprG = dpr; buildSprites(); buildBackground();
                 if (!gameRunning && !gameFinished) {
-                    obstacles = [{x: gameWidth + 180, type: "ground", passed: false}];
+                    obstacles = [{ x: gameWidth + 180, type: "ground", passed: false }];
                 }
                 drawGame();
             }
@@ -1724,7 +1718,7 @@
             // Imagens SVG leves (carregadas uma vez, como data URI)
             const svgImg = svg => {
                 const i = new Image();
-                i.onload = () => {buildSprites(); if (!gameRunning) drawGame();};
+                i.onload = () => { buildSprites(); if (!gameRunning) drawGame(); };
                 i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
                 return i;
             };
@@ -1747,7 +1741,7 @@
             function buildSprites() {
                 if (![IMG.heart, IMG.rose, IMG.spark].every(ready)) return;
                 const D = heartSize() * 2.2, rh = 42 * gameScale, rw = rh * 40 / 72, sd = 28 * gameScale, fd = 10 * gameScale;
-                SP = {heart: sprite(IMG.heart, D, D), D, rose: sprite(IMG.rose, rw, rh), rw, rh, spark: sprite(IMG.spark, sd, sd), sd, mini: sprite(IMG.heart, fd, fd), fd};
+                SP = { heart: sprite(IMG.heart, D, D), D, rose: sprite(IMG.rose, rw, rh), rw, rh, spark: sprite(IMG.spark, sd, sd), sd, mini: sprite(IMG.heart, fd, fd), fd };
             }
             // Cenário estático desenhado uma vez (lua, estrelas, colinas, chão)
             function buildBackground() {
@@ -1761,7 +1755,7 @@
                 x.fillStyle = mg; x.fillRect(0, 0, w, h);
                 x.fillStyle = "#ffeaf1"; x.beginPath(); x.arc(mx, my, h * .045, 0, 7); x.fill();
                 x.fillStyle = "rgba(255,226,238,.6)";
-                [[.13, .19], [.36, .29], [.66, .15], [.5, .1], [.27, .1], [.93, .42]].forEach(([sx, sy]) => {x.beginPath(); x.arc(w * sx, h * sy, 1.3, 0, 7); x.fill();});
+                [[.13, .19], [.36, .29], [.66, .15], [.5, .1], [.27, .1], [.93, .42]].forEach(([sx, sy]) => { x.beginPath(); x.arc(w * sx, h * sy, 1.3, 0, 7); x.fill(); });
                 x.fillStyle = "rgba(122,63,94,.45)";
                 x.beginPath(); x.moveTo(0, floor + 2); x.lineTo(0, floor - 18 * sc);
                 x.quadraticCurveTo(w * .18, floor - 46 * sc, w * .38, floor - 20 * sc);
@@ -1799,17 +1793,17 @@
                 gameCtx.rotate(Math.max(-.3, Math.min(.3, -runnerVelocity * .02)));
                 gameCtx.scale(beat, beat);
                 if (SP.heart) gameCtx.drawImage(SP.heart, -SP.D / 2, hs - SP.D * .906, SP.D, SP.D);
-                else {heartPath(gameCtx, hs); gameCtx.fillStyle = "#f0a0ba"; gameCtx.fill();}
+                else { heartPath(gameCtx, hs); gameCtx.fillStyle = "#f0a0ba"; gameCtx.fill(); }
                 gameCtx.restore();
                 for (const ob of obstacles) {
-                    if (ob.type === "ground") {if (SP.rose) gameCtx.drawImage(SP.rose, ob.x - SP.rw / 2, floor + 2 - SP.rh, SP.rw, SP.rh);}
+                    if (ob.type === "ground") { if (SP.rose) gameCtx.drawImage(SP.rose, ob.x - SP.rw / 2, floor + 2 - SP.rh, SP.rw, SP.rh); }
                     else if (SP.spark) gameCtx.drawImage(SP.spark, ob.x - SP.sd / 2, floor - 49 * sc - SP.sd / 2, SP.sd, SP.sd);
                 }
             }
 
             function resetGame() {
                 gameScore = 0; runnerY = 0; runnerVelocity = 0;
-                obstacles = [{x: gameWidth + 180, type: "ground", passed: false}];
+                obstacles = [{ x: gameWidth + 180, type: "ground", passed: false }];
                 obstacleSequence = 0; gameFinished = false;
                 gameScoreLabel.textContent = "0";
                 gameOver.hidden = true;
@@ -1831,12 +1825,12 @@
                 // Obstáculos aparecem mais próximos conforme a jornada avança, mas ainda há tempo para reagir.
                 const gap = Math.max(gameWidth * .62, gameWidth * (.75 - difficulty * .11));
                 const nextX = Math.max(gameWidth + 22, lastX + gap);
-                obstacles.push({x: nextX, type, passed: false});
+                obstacles.push({ x: nextX, type, passed: false });
                 // Nas etapas finais, alguns obstáculos vêm em pares alternando céu e chão.
                 if (gameScore >= 50 && obstacleSequence % 2 === 0) {
                     const pairGap = gameWidth * .68;
                     const pairType = type === "ground" ? "sky" : "ground";
-                    obstacles.push({x: nextX + pairGap, type: pairType, passed: false});
+                    obstacles.push({ x: nextX + pairGap, type: pairType, passed: false });
                 }
             }
             function gameLoop(ts) {
@@ -1877,11 +1871,11 @@
                     gameRunning = false; window.__gameRunning = false;
                     gameOver.hidden = false;
                     gameRetry.disabled = true;
-                    setTimeout(() => {gameRetry.disabled = false;}, 500);
+                    setTimeout(() => { gameRetry.disabled = false; }, 500);
                     drawGame(); return;
                 }
                 drawGame();
-                if (gameScore >= 150) {finishGame(); return;}
+                if (gameScore >= 150) { finishGame(); return; }
                 requestAnimationFrame(gameLoop);
             }
             function startGame() {
@@ -1895,7 +1889,7 @@
                 const url = String(window.SURPRISE_VIDEO_URL || "").trim();
                 const controls = document.querySelector(".video-controls");
                 const embed = document.getElementById("videoEmbed");
-                if (!url) {if (!surpriseVideo.currentSrc) surpriseVideo.load(); return;}
+                if (!url) { if (!surpriseVideo.currentSrc) surpriseVideo.load(); return; }
                 const mode = (video, ctl, frame) => {
                     surpriseVideo.style.display = video ? "block" : "none";
                     controls.style.display = ctl ? "flex" : "none";
@@ -1915,7 +1909,7 @@
                 else if ((m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/))) frame("https://drive.google.com/file/d/" + m[1] + "/preview");
                 else if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/))) frame("https://player.vimeo.com/video/" + m[1]);
                 else if (/\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(url)) {
-                    if (surpriseVideo.getAttribute("src") !== url) {surpriseVideo.src = url; surpriseVideo.load();}
+                    if (surpriseVideo.getAttribute("src") !== url) { surpriseVideo.src = url; surpriseVideo.load(); }
                     mode(true, true, false);
                 } else frame(url);
                 videoNote.textContent = "Curiosidade: Os 150 pontos tem um motivo especial, representam o dia em que nos encontramos pessoalmente pela primeira vez. Basta remover o zero para descobrir esse detalhe. ❤️";
@@ -1939,14 +1933,14 @@
                 e.preventDefault();
                 if (gameRunning) jump();
                 else if (!gameFinished) startGame();
-                else {setupSurpriseVideo(); surpriseModal.classList.add("show");}
+                else { setupSurpriseVideo(); surpriseModal.classList.add("show"); }
             });
             window.addEventListener("keydown", e => {
-                if ((e.code === "Space" || e.code === "ArrowUp") && gameRunning) {e.preventDefault(); jump();}
+                if ((e.code === "Space" || e.code === "ArrowUp") && gameRunning) { e.preventDefault(); jump(); }
             });
-            function closeSurpriseModal() {surpriseModal.classList.remove("show"); surpriseVideo.pause(); document.getElementById("videoEmbed").innerHTML = ""; syncVideoControls();}
+            function closeSurpriseModal() { surpriseModal.classList.remove("show"); surpriseVideo.pause(); document.getElementById("videoEmbed").innerHTML = ""; syncVideoControls(); }
             document.getElementById("closeSurprise").addEventListener("click", closeSurpriseModal);
-            surpriseModal.addEventListener("click", e => {if (e.target === surpriseModal) closeSurpriseModal();});
+            surpriseModal.addEventListener("click", e => { if (e.target === surpriseModal) closeSurpriseModal(); });
             surpriseVideo.addEventListener("error", () => {
                 videoNote.textContent = "Não foi possível carregar o vídeo agora. Tente novamente mais tarde. ♡";
             });
@@ -1968,7 +1962,7 @@
     <script type="module">
 
         import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-        import {gsap} from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js";
+        import { gsap } from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js";
 
         // ======================================
         // CONFIGURAÇÃO DA CENA
@@ -2640,7 +2634,7 @@
             baseY = narrow ? (vh < 720 ? 0.50 : 0.66) : 0;
             floating.position.y = baseY;
             const currentScale = isOpen ? baseScale * 1.025 : baseScale;
-            if (!animating) gsap.set(floating.scale, {x: currentScale, y: currentScale, z: currentScale});
+            if (!animating) gsap.set(floating.scale, { x: currentScale, y: currentScale, z: currentScale });
 
         }
 
